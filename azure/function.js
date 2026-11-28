@@ -4,8 +4,9 @@ import {CosmosStore} from './cosmos-store.js';
 import {AzureMatchmakingService} from './online-service.js';
 import {Accounts, smtpSender} from './accounts.js';
 import {graphSender} from './graph-mail.js';
+import {FeedbackService} from './feedback-service.js';
 
-let service, accounts;
+let service, accounts, feedback;
 
 function getService() {
   if (!service) {
@@ -50,6 +51,30 @@ app.http('account', {
     const response = await accounts.handle(new Request(`${origin}/api/account/${request.params.action}`, {
       method: 'POST', headers: new Headers(request.headers), body: await request.text()
     }), request.params.action);
+    return {status: response.status, headers: Object.fromEntries(response.headers), body: await response.text()};
+  }
+});
+
+app.http('feedback', {
+  methods: ['POST'],
+  authLevel: 'anonymous',
+  route: 'feedback',
+  handler: async request => {
+    getService();
+    const origin = process.env.PUBLIC_ORIGIN;
+    if (!origin) throw new Error('PUBLIC_ORIGIN is missing.');
+    feedback ??= new FeedbackService({
+      token: process.env.GITHUB_ISSUES_TOKEN,
+      rateLimit: async clientIp => {
+        await accounts.limit('feedback', `ip:${clientIp}`, 5, 60 * 60 * 1000);
+        await accounts.limit('feedback', 'global', 200, 60 * 60 * 1000);
+      }
+    });
+    const headers = new Headers(request.headers);
+    const clientIp = headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const response = await feedback.handle(new Request(`${origin}/api/feedback`, {
+      method: 'POST', headers, body: await request.text()
+    }), clientIp);
     return {status: response.status, headers: Object.fromEntries(response.headers), body: await response.text()};
   }
 });

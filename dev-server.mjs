@@ -13,7 +13,7 @@ createServer(async(req,res)=>{
     const headers=new Headers(req.headers);headers.set('oai-authenticated-user-id',user);
     const chunks=[];for await(const part of req)chunks.push(part);
     const response=await worker.fetch(new Request(`http://${req.headers.host}${req.url}`,{method:req.method,headers,
-      ...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})}),{DB:db});
+      ...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})}),{DB:db,GITHUB_ISSUES_TOKEN:process.env.GITHUB_ISSUES_TOKEN});
     res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
   }catch(e){console.error(e);res.writeHead(500);res.end('Development server error');}
 }).listen(port,'127.0.0.1',()=>console.log(`Local: http://127.0.0.1:${port} (use separate browser profiles for two players)`));
