@@ -29,6 +29,21 @@
 .scoreboard[open] summary{border-bottom:1px solid var(--line)}
 .scoreboard-content{padding:2px 14px 12px}
 .scoreboard button{color:var(--accent);font:10px var(--mono);margin:10px 0}
+
+.feedback-choice{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:24px}
+.feedback-choice .secondary-button{margin:0}
+.feedback-field{display:block;margin:16px 0;color:var(--text);font:10px var(--mono);letter-spacing:.3px}
+.feedback-field input,.feedback-field select,.feedback-field textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:0;background:#131a17;color:var(--text);font:12px var(--sans)}
+.feedback-field textarea{resize:vertical;min-height:120px;line-height:1.6}
+.feedback-privacy,.feedback-status{margin:12px 0;font-size:10px}
+.feedback-status{min-height:1.6em;color:var(--accent)}
+.feedback-status a{color:var(--accent)}
+.feedback-actions{display:flex;align-items:center;gap:20px;margin-top:20px}
+.feedback-actions .secondary-button{margin:0}
+.feedback-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+footer #feedbackLink{margin-left:auto}
+footer #inspiration{margin-left:12px}
+@media(max-width:540px){footer{flex-wrap:wrap}footer #inspiration{margin-left:0}}
 .scoreboard ol{columns:2;padding-left:22px;margin:8px 0;line-height:1.9}
 .scoreboard p{margin:4px 0}
 #accountForm label{display:block;color:var(--text);font:10px var(--mono);margin:12px 0}
