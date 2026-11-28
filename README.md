@@ -67,11 +67,11 @@ Open `boss-demo.html` and press **Watch the fight** to run a replayable, roughly
 | Special | H | L |
 | Pause | Escape | Escape |
 
-Choose STORY for the campaign, VS CPU for an exhibition, 2 PLAYERS for a shared-keyboard duel, or ONLINE for an automatically matched human opponent. Select the P1 or CPU/P2 tab above the roster to change that fighter. Each fighter begins with three lives and 100 health. A knockout removes one life; health resets for the next exchange. The first fighter to lose all three lives loses a regular match. Each solo fight allows **one retry (two attempts total)**, with three lives per attempt. Fighters face each other at the start of every exchange. Specials cost 40 qi, with regeneration and a short cooldown. Touch controls operate Player 1 on small screens. Two-player mode requires a shared keyboard.
+Choose STORY for the campaign, VS CPU for an exhibition, 2 PLAYERS for a shared-keyboard duel, or ONLINE for an automatically matched human opponent. Select the P1 or CPU/P2 tab above the roster to change that fighter. Each fighter begins with three lives and 100 health. A knockout removes one life; health resets for the next exchange. The first fighter to lose all three lives loses a regular match. Story fights allow **two retries (three attempts total)**; VS CPU fights allow **one retry (two attempts total)**. Each attempt starts with three lives. Fighters face each other at the start of every exchange. Specials cost 40 qi, with regeneration and a short cooldown. Touch controls operate Player 1 on small screens. Two-player mode requires a shared keyboard.
 
 ## Story: the path to mastery
 
-Choose one fighter for the whole journey. Defeat Snake, Tiger, Leopard, Dragon and Crane in that order on their own home courts. Each new chapter restores three lives and grants one retry. A retry preserves earlier victories; losing the second attempt ends the journey and requires a new story. Campaign progress lasts for the current browser session and is reset by reloading the page.
+Choose one fighter for the whole journey. Defeat Snake, Tiger, Leopard, Dragon and Crane in that order on their own home courts. Each new chapter restores three lives and grants two retries. A retry preserves earlier victories; losing the third attempt ends the journey and requires a new story. Campaign progress lasts for the current browser session and is reset by reloading the page.
 
 The sixth trial takes place at the neutral volcano against **The Fivefold Master**. The boss has one continuous 300-HP bar and exactly **+2% horizontal movement and special-dash speed** relative to its active style. Its remaining health and form persist when the player loses a life.
 
