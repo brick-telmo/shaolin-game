@@ -24,7 +24,7 @@ To address the qi changes' effect on combat balance, set Snake's power multiplie
 ## Implementation steps
 
 1. Apply the approved stamina ratings and qi rules in [`core.js`](../core.js). Decrement only when a special is accepted; prevent underflow and cap recovery. Ensure reset, pause, countdown, CPU decisions, and boss transformations follow the approved rules.
-2. Replace the power-only card display in [`app.js`](../app.js) with clearly labeled power, speed, and stamina ratings reflecting the actual style data. Reuse the qi HUD, with usable indicators for both sides on small screens. Explain the mechanic in the controls and [`README.md`](../README.md).
+2. Replace the power-only card display in [`app.js`](../app.js) with clearly labeled power, speed, and stamina ratings shown as five-segment bars on desktop and phones. Reflect the actual style data and retain accessible numerical values. Reuse the qi HUD, with usable indicators for both sides on small screens. Explain the mechanic in the controls and [`README.md`](../README.md).
 3. Ensure qi survives pack/unpack, authoritative server updates, prediction, reconnects, and rematches in [`online-state.js`](../online-state.js). Version the online protocol; cancel older active matches without awarding a victory, and reject outdated clients. Coordinate naming changes with [#11](https://github.com/brick-telmo/shaolin-game/issues/11).
 4. Add focused engine and online regression tests, then verify special-move frequency and recovery for all five styles.
 
