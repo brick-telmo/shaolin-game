@@ -1,6 +1,6 @@
 import {Match, FORMS} from './core.js';
 
-export const PROTOCOL = 'five-forms-1';
+export const PROTOCOL = 'five-forms-2';
 export const INPUT_KEYS = ['left','right','jump','guard','strike','kick','special'];
 export const RECONNECT_MS = 10000;
 export const QUEUE_TTL = 15000;
@@ -26,7 +26,7 @@ export function unpackMatch(state) {
   return match;
 }
 export function newRoom(forms, arena, now) {
-  return {game: packMatch(new Match(...forms, 'local', 'normal', Math.random, arena)),
+  return {protocol: PROTOCOL, game: packMatch(new Match(...forms, 'local', 'normal', Math.random, arena)),
     ready: [false,false], seen: [now,now], inputs: [{},{}], pending: [{},{}],
     seq: [-1,-1], inputAt: [0,0], tickAt: now, created: now,
     started: false, reason: '', eventId: 0, events: [], rematch: [false,false]};
@@ -39,7 +39,11 @@ export function finishRoom(room, winner, reason) {
   room.game.phase = 'over'; room.game.winner = winner; room.reason = reason;
   room.inputs = [{},{}]; room.pending = [{},{}];
 }
+export function cancelOutdatedRoom(room) {
+  if (room.protocol !== PROTOCOL && room.game.phase !== 'over') finishRoom(room, -1, 'update');
+}
 export function advanceRoom(room, now) {
+  cancelOutdatedRoom(room);
   if (room.game.phase === 'over') return;
   const stale = room.seen.map(time => now - time >= RECONNECT_MS);
   if (stale.some(Boolean)) {
