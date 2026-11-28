@@ -6,6 +6,14 @@ const fighting=(a='tiger',b='dragon',mode='local')=>{const m=new Match(a,b,mode,
 test('five distinct forms, three lives each, and countdown before combat',()=>{assert.equal(FORMS.length,5);const m=new Match();assert.deepEqual(m.fighters.map(p=>p.lives),[3,3]);m.start();tick(m,30,[{strike:true},{}]);assert.equal(m.phase,'countdown');assert.equal(m.fighters[1].hp,100);tick(m,120);assert.equal(m.phase,'fight');});
 test('strikes require range and cannot hit repeatedly within one attack',()=>{const m=fighting();const [a,b]=m.fighters;m.beginAttack(a,'strike');tick(m,30);assert.equal(b.hp,100);a.x=400;b.x=465;m.beginAttack(a,'strike');tick(m,30);assert.equal(b.hp,89);});
 test('guard reduces damage from the front',()=>{const m=fighting();const [a,b]=m.fighters;a.x=400;b.x=465;m.beginAttack(a,'strike');tick(m,25,[{},{guard:true}]);assert.equal(b.hp,98);});
+test('snake and leopard attacks apply the adjusted damage',()=>{
+ for(const [form,special] of [['snake',24],['leopard',12]]){
+  for(const [type,damage] of [['strike',9],['kick',14],['special',special]]){
+   const m=new Match(form,'tiger','local'),[attacker,defender]=m.fighters;
+   m.hit(attacker,defender,{type,facing:1});assert.equal(defender.hp,100-damage,`${form} ${type}`);
+  }
+ }
+});
 test('specials consume qi, require qi, and have a cooldown',()=>{const m=fighting();const a=m.fighters[0];a.chi=39;assert.equal(m.beginAttack(a,'special'),false);a.chi=60;assert.equal(m.beginAttack(a,'special'),true);assert.equal(a.chi,20);tick(m,40);a.chi=100;assert.equal(m.beginAttack(a,'special'),false);tick(m,60);assert.equal(m.beginAttack(a,'special'),true);});
 test('qi starts full, only accepted specials spend it, and hits do not restore it',()=>{
  const m=new Match(),[a,b]=m.fighters;assert.deepEqual([a.chi,b.chi],[100,100]);

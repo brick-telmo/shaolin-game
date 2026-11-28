@@ -19,6 +19,8 @@ Display all three attributes and use the existing qi resource as stamina. Start 
 
 The approved ratings are Dragon 5, Crane 5, Snake 4, Tiger 2, and Leopard 1. During combat, recover 2.5 qi per second per rating point up to 100. Hits no longer award qi. Keep the existing minimum of 40 qi at the start of later rounds; boss recovery follows its active style.
 
+To address the qi changes' effect on combat balance, set Snake's power multiplier to 1.00 and special damage to 24. Set Leopard's power multiplier to 0.98 and special damage to 12 per hit. These are gameplay damage values, not changes to the displayed stamina ratings.
+
 ## Implementation steps
 
 1. Apply the approved stamina ratings and qi rules in [`core.js`](../core.js). Decrement only when a special is accepted; prevent underflow and cap recovery. Ensure reset, pause, countdown, CPU decisions, and boss transformations follow the approved rules.
@@ -29,6 +31,7 @@ The approved ratings are Dragon 5, Crane 5, Snake 4, Tiger 2, and Leopard 1. Dur
 ## Validation
 
 - In [`core.test.mjs`](../core.test.mjs), test full initialization, accepted versus rejected special costs, basic strikes and kicks not consuming qi, hits not awarding qi, exhaustion, capped recovery, special-move frequency, pause/round behavior, the full style ordering, and Leopard's rating of 1.
+- Verify Snake and Leopard deal the approved strike, kick, and special damage.
 - In [`online.test.mjs`](../online.test.mjs) and [`azure/online.test.mjs`](../azure/online.test.mjs), test snapshot round trips, server/client consistency, reconnects, and the selected mixed-version or snapshot migration behavior.
 - Verify CPU, local two-player, story, boss, and online matches, including the boss showcase; check the three ratings and stamina HUD on desktop and phone.
 - Run `npm test`, `npm run build`, and `node azure/build.mjs`.

@@ -100,6 +100,8 @@ Defeat the boss to unlock a three-part animated ceremony about overcoming all fi
 | Dragon | Balanced movement and circular attacks | Rising Dragon: rising turning palm |
 | Crane | Reach, balance and high jumps | Crane Ascends: aerial wing kick |
 
+Against an unguarded opponent, Snake's special deals 24 damage and Leopard's special deals 12 damage per hit. Basic strikes and kicks use each style's power multiplier.
+
 The move names, effects and game balance are fictional arcade interpretations. Traditional descriptions differ between lineages. Sources used for character inspiration:
 
 - [Shaolin Wahnam: Shaolin Five Animals](https://shaolin.org/answers/sp-issues/mark12-five-animals.html)
