@@ -20,7 +20,7 @@ export function graphSender(env, {fetcher = fetch, createClient = config => new 
       headers: {authorization: `Bearer ${result.accessToken}`, 'content-type': 'application/json'},
       body: JSON.stringify({
         message: {
-          subject: 'Reset your Five Forms password',
+          subject: 'Reset your Five Styles password',
           body: {contentType: 'Text', content: `Use this link within 30 minutes to reset your password:\n\n${link}\n\nIf you did not request this, ignore this message.`},
           toRecipients: [{emailAddress: {address: to}}]
         },

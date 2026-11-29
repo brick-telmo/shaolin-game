@@ -18,9 +18,9 @@ function start(){if(!started){started=true;match.start();$('demoPlay').textConte
 function updateHUD(){
  const boss=match.fighters[1],hero=match.fighters[0];$('bossName').textContent=boss.bossMixed?'GOLDEN MASTER':`MASTER · ${boss.form.name.toUpperCase()}`;$('bossHealth').style.width=`${scriptedHp/3}%`;$('heroHealth').style.width=`${hero.hp}%`;
  $('bossHealth').closest('.fighter-hud').style.setProperty('--fighter',boss.bossMixed?'#f5cc60':boss.form.color);$('heroHealth').closest('.fighter-hud').style.setProperty('--fighter',hero.form.color);
- $('bossNote').textContent=boss.bossMixed?`ALL FIVE STYLES · ${boss.form.name.toUpperCase()} TECHNIQUE · +2%`:`${boss.form.name.toUpperCase()} FORM · +2% SPEED`;
+ $('bossNote').textContent=boss.bossMixed?`ALL FIVE STYLES · ${boss.form.name.toUpperCase()} TECHNIQUE · +2%`:`${boss.form.name.toUpperCase()} STYLE · +2% SPEED`;
  document.querySelectorAll('.demo-path>span').forEach((el,i)=>{el.classList.toggle('current',!ended&&i===boss.bossPhase);el.classList.toggle('passed',ended||i<boss.bossPhase);});
- $('demoStatus').textContent=ended?'Victory. The path to mastery is complete.':paused?'Showcase paused.':!started?'Ready to begin · about one minute.':match.phase==='countdown'?'The final trial begins.':boss.bossMixed?`Golden Master · ${match.floorGaps.length} floor gap${match.floorGaps.length===1?'':'s'} · ${Math.ceil(scriptedHp/3)}% health`:`${boss.form.name} form · ${Math.ceil(scriptedHp/3)}% health`;
+ $('demoStatus').textContent=ended?'Victory. The path to mastery is complete.':paused?'Showcase paused.':!started?'Ready to begin · about one minute.':match.phase==='countdown'?'The final trial begins.':boss.bossMixed?`Golden Master · ${match.floorGaps.length} floor gap${match.floorGaps.length===1?'':'s'} · ${Math.ceil(scriptedHp/3)}% health`:`${boss.form.name} style · ${Math.ceil(scriptedHp/3)}% health`;
 }
 function showEnding(){
  const next=Math.min(2,Math.floor(endingTime/6));if(next===beat)return;beat=next;const b=ENDING[beat];$('endingOverlay').innerHTML=`<div class="ending-pages">${ENDING.map((_,i)=>`<i class="${i===beat?'active':''}"></i>`).join('')}</div><span class="overline">${b.eyebrow}</span><h2>${b.title}</h2><p>${b.text}</p>${beat===2?'<div class="ending-actions"><a class="primary-button" href="./">BEGIN YOUR OWN JOURNEY ↗</a></div>':''}`;

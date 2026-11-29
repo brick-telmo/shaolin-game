@@ -24,6 +24,7 @@ test('Graph sender acquires an app token and sends a reset link from the configu
   assert.equal(request.url, 'https://graph.microsoft.com/v1.0/users/game%40example.test/sendMail');
   assert.equal(request.headers.authorization, 'Bearer test-token');
   const body = JSON.parse(request.body);
+  assert.equal(body.message.subject, 'Reset your Five Styles password');
   assert.equal(body.message.toRecipients[0].emailAddress.address, 'player@example.test');
   assert.match(body.message.body.content, /https:\/\/game\.test\/#reset=secret/);
   assert.equal(body.saveToSentItems, false);

@@ -31,7 +31,7 @@ test('creates a GitHub issue from trimmed feedback without exposing the token', 
   assert.equal(outbound.options.headers['user-agent'], 'FiveFormsFeedback/1.0');
   assert.deepEqual(JSON.parse(outbound.options.body), {
     title: 'Add a practice mode',
-    body: '## Feedback type\nIdea or improvement\n\n## What would you like to share?\nLet me practice each move.\n\n---\nSubmitted through the Five Forms feedback form.'
+    body: '## Feedback type\nIdea or improvement\n\n## What would you like to share?\nLet me practice each move.\n\n---\nSubmitted through the Five Styles feedback form.'
   });
 });
 

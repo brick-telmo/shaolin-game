@@ -30,7 +30,7 @@ function validate(data) {
 
 function issueBody({type, details}) {
   const typeLabel = {bug: 'Bug report', idea: 'Idea or improvement', other: 'Other feedback'}[type];
-  return `## Feedback type\n${typeLabel}\n\n## What would you like to share?\n${details}\n\n---\nSubmitted through the Five Forms feedback form.`;
+  return `## Feedback type\n${typeLabel}\n\n## What would you like to share?\n${details}\n\n---\nSubmitted through the Five Styles feedback form.`;
 }
 
 export class FeedbackService {
