@@ -123,6 +123,38 @@ test('cancellation racing with pairing does not leave a live abandoned match', a
     assert.equal(JSON.parse(room.state).game.phase, 'over');
 });
 
+test('queue-only withdrawal removes the reservation or returns the already paired match', async () => {
+  const {db, call} = setup();
+  await call('a', 'join', {form: 'dragon'});
+  assert.equal((await call('a', 'withdraw', {client: 'another-tab-session'})).httpStatus, 409);
+  assert.equal((await call('a', 'withdraw', {protocol: 'old'})).httpStatus, 409);
+  assert.equal((await call('a', 'withdraw')).status, 'idle');
+  assert.equal((await call('b', 'join', {form: 'crane'})).status, 'queued');
+  assert.equal([...db.documents.values()].filter(item => item.state).length, 0);
+  const paired = await call('a', 'join', {form: 'dragon'});
+  const withdrawal = await call('a', 'withdraw');
+  assert.equal(withdrawal.status, 'matched');
+  assert.equal(withdrawal.matchId, paired.matchId);
+  assert.equal(withdrawal.game.phase, 'ready');
+  assert.equal((await call('b', 'poll')).matchId, paired.matchId);
+});
+
+test('concurrent queue withdrawal and pairing remain atomic', async () => {
+  const {db, call} = setup();
+  await call('a', 'join', {form: 'dragon'});
+  const [withdrawal, opponent] = await Promise.all([call('a', 'withdraw'), call('b', 'join', {form: 'leopard'})]);
+  const players = db.documents.get('lobby').players;
+  const a = players.find(p => p.id === 'a'), b = players.find(p => p.id === 'b');
+  if (withdrawal.status === 'idle') {
+    assert.equal(a.status, 'idle'); assert.equal(b.status, 'queued');
+    assert.equal([...db.documents.values()].filter(item => item.state).length, 0);
+  } else {
+    assert.equal(withdrawal.status, 'matched'); assert.equal(opponent.status, 'matched');
+    assert.equal(a.match_id, b.match_id); assert.equal(withdrawal.matchId, b.match_id);
+    assert.notEqual(JSON.parse(db.documents.get(a.match_id).state).game.phase, 'over');
+  }
+});
+
 test('a started forfeited match awards exactly one victory even with concurrent requests', async () => {
   const {db, call, advance} = setup();
   await call('a', 'join', {form: 'tiger'});
