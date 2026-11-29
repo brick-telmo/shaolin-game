@@ -132,6 +132,24 @@ export class AzureMatchmakingService extends MatchmakingService {
         }
         return json(await this.reply(await this.currentPlayer(user)));
       }
+      if (route === 'withdraw') {
+        p = await this.store.updateLobby(async lobby => {
+          const current = this.player(lobby, user);
+          if (!current) return {changed: false, value: current};
+          if (current.client !== client) throw new ApiError(409, 'This player is active in another tab.');
+          if (current.status === 'queued') {
+            current.status = 'idle'; current.match_id = null;
+            return {changed: true, value: {...current}};
+          }
+          return {changed: false, value: {...current}};
+        });
+        if (p?.status === 'matched') {
+          const row = await this.store.read(p.match_id);
+          if (!row) throw new ApiError(503, 'The match is temporarily unavailable. Please retry.');
+          return json(this.snapshot(row, user));
+        }
+        return json(await this.reply(p));
+      }
       if (route === 'leave') {
         p = await this.store.updateLobby(async lobby => {
           const current = this.player(lobby, user);

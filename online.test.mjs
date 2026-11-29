@@ -38,6 +38,36 @@ test('cancel versus reservation never leaves an abandoned active match',async t=
  const a=await db.prepare('SELECT * FROM online_players WHERE id=?').bind('a').first();assert.equal(a.status,'idle');
  for(const row of (await db.prepare('SELECT * FROM online_matches').all()).results)assert.equal(JSON.parse(row.state).game.phase,'over');
 });
+test('queue-only withdrawal either removes the reservation or returns the live match',async t=>{
+ const {call,db}=setup(t);
+ await call('a','join',{form:'dragon'});
+ assert.equal((await call('a','withdraw',{client:'another-tab-session'})).status,409);
+ assert.equal((await call('a','withdraw',{protocol:'old'})).status,409);
+ assert.equal((await call('a','withdraw')).status,'idle');
+ assert.equal((await call('b','join',{form:'crane'})).status,'queued');
+ assert.equal((await db.prepare('SELECT * FROM online_matches').all()).results.length,0);
+ const paired=await call('a','join',{form:'dragon'});
+ const withdrawal=await call('a','withdraw');
+ assert.equal(withdrawal.status,'matched');assert.equal(withdrawal.matchId,paired.matchId);
+ assert.equal(withdrawal.game.phase,'ready');assert.ok(!withdrawal.reason);
+ assert.equal((await call('b','poll')).matchId,paired.matchId);
+});
+test('concurrent queue withdrawal and pairing leave either a queue or a live shared match',async t=>{
+ const {call,db}=setup(t);
+ await call('a','join',{form:'dragon'});
+ const [withdrawal,opponent]=await Promise.all([call('a','withdraw'),call('b','join',{form:'leopard'})]);
+ const a=await db.prepare('SELECT * FROM online_players WHERE id=?').bind('a').first();
+ const b=await db.prepare('SELECT * FROM online_players WHERE id=?').bind('b').first();
+ if(withdrawal.status==='idle'){
+  assert.equal(a.status,'idle');assert.equal(b.status,'queued');
+  assert.equal((await db.prepare('SELECT * FROM online_matches').all()).results.length,0);
+ }else{
+  assert.equal(withdrawal.status,'matched');assert.equal(opponent.status,'matched');
+  assert.equal(a.match_id,b.match_id);assert.equal(withdrawal.matchId,b.match_id);
+  const room=await db.prepare('SELECT * FROM online_matches WHERE id=?').bind(a.match_id).first();
+  assert.notEqual(JSON.parse(room.state).game.phase,'over');
+ }
+});
 test('stale queue entries do not match; a returning player can join again',async t=>{
  const {call,advance}=setup(t);await call('a','join',{form:'snake'});advance(16000);
  assert.equal((await call('b','join',{form:'crane'})).status,'queued');
@@ -175,4 +205,95 @@ test('client recognizes sign-in even when the host returns a non-JSON 401',async
  const storage=new Map();storage.getItem=storage.get.bind(storage);storage.setItem=storage.set.bind(storage);storage.removeItem=storage.delete.bind(storage);
  const client=new OnlineClient(()=>{}, {storage,fetcher:async()=>new Response('Unauthorized',{status:401})});
  await client.join('tiger');assert.equal(client.needsSignIn,true);assert.equal(client.status,'error');
+});
+
+function clientStorage(){
+ const storage=new Map();storage.getItem=storage.get.bind(storage);storage.setItem=storage.set.bind(storage);storage.removeItem=storage.delete.bind(storage);return storage;
+}
+function clientMatch(){
+ const room=newRoom(['tiger','crane'],'volcano',100000);
+ return {status:'matched',matchId:'match-1',side:0,version:0,serverTime:100000,
+  game:room.game,inputs:room.inputs,ready:room.ready,seen:room.seen,seq:-1,events:[],reason:null,rematch:room.rematch};
+}
+test('queue choices use elapsed time, repeat after waiting, and keep polling',async t=>{
+ let now=100000,polls=0;const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),now:()=>now,fetcher:async url=>{
+   if(url.endsWith('/poll'))polls++;
+   return Response.json({status:'queued',joined:100000});
+  }});
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');assert.equal(client.waitChoices,false);
+ now+=59000;client.checkWait();assert.equal(client.waitChoices,false);
+ now+=1000;client.checkWait();assert.equal(client.waitChoices,true);
+ await client.pump();assert.equal(polls,1);assert.equal(client.waitChoices,true);
+ client.waitAnotherMinute();assert.equal(client.waitChoices,false);
+ now+=59999;client.checkWait();assert.equal(client.waitChoices,false);
+ now++;client.checkWait();assert.equal(client.waitChoices,true);
+ await client.leave();assert.equal(client.waitChoices,false);assert.equal(client.choiceDeadline,null);
+});
+test('CPU withdrawal waits for earlier polls and honors a match returned by the server',async t=>{
+ let resolvePoll,withdrawCalls=0;const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),now:()=>100000,fetcher:async url=>{
+   if(url.endsWith('/join'))return Response.json({status:'queued'});
+   if(url.endsWith('/poll'))return await new Promise(resolve=>{resolvePoll=resolve;});
+   withdrawCalls++;return Response.json(clientMatch());
+  }});
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');client.waitChoices=true;
+ const polling=client.pump();await Promise.resolve();await Promise.resolve();
+ const withdrawing=client.withdrawToCpu();assert.equal(client.withdrawing,true);
+ assert.equal(await client.withdrawToCpu(),false);assert.equal(withdrawCalls,0);
+ resolvePoll(Response.json(clientMatch()));await polling;
+ assert.equal(await withdrawing,'matched');assert.equal(withdrawCalls,1);
+ assert.equal(client.status,'matched');assert.equal(client.waitChoices,false);assert.equal(client.matchId,'match-1');
+});
+test('CPU withdrawal requires an idle confirmation and does not assume success on timeout',async t=>{
+ let fail=false;const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),now:()=>100000,fetcher:async url=>{
+   if(url.endsWith('/withdraw')){if(fail)throw new Error('timeout');return Response.json({status:'idle'});}
+   return Response.json({status:'queued'});
+  }});
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');client.waitChoices=true;fail=true;
+ assert.equal(await client.withdrawToCpu(),false);assert.equal(client.status,'queued');
+ assert.match(client.error,/Could not confirm/);assert.equal(client.waitChoices,true);
+ client.waitAnotherMinute();assert.equal(client.waitChoices,true);
+ fail=false;assert.equal(await client.withdrawToCpu(),'idle');
+ assert.equal(client.status,'idle');assert.equal(client.choiceDeadline,null);
+});
+test('an ambiguous withdrawal followed by an idle poll never starts CPU automatically',async t=>{
+ const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),now:()=>100000,fetcher:async url=>{
+   if(url.endsWith('/withdraw'))throw new Error('timeout');
+   return Response.json({status:url.endsWith('/poll')?'idle':'queued'});
+  }});
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');client.waitChoices=true;
+ assert.equal(await client.withdrawToCpu(),false);await client.pump();
+ assert.equal(client.status,'idle');assert.match(client.error,/Search has ended/);
+ assert.equal(client.choiceDeadline,null);
+});
+test('a late withdrawal response cannot override a cancelled session',async t=>{
+ let finish;const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),fetcher:async url=>{
+   if(url.endsWith('/withdraw'))return await new Promise(resolve=>{finish=resolve;});
+   return Response.json({status:url.endsWith('/join')?'queued':'idle'});
+  }});
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');client.waitChoices=true;
+ const withdrawal=client.withdrawToCpu();await Promise.resolve();await Promise.resolve();
+ const leaving=client.leave();finish(Response.json(clientMatch()));
+ assert.equal(await withdrawal,false);assert.equal(await leaving,true);assert.equal(client.status,'idle');
+});
+test('match, terminal error, and a new queue session clear old wait choices',async t=>{
+ let now=100000;const client=new OnlineClient(()=>{},{
+  storage:clientStorage(),now:()=>now,fetcher:async url=>url.endsWith('/poll')
+   ?Response.json({error:'expired'},{status:409}):Response.json({status:'queued'})
+ });
+ client.schedule=()=>{};t.after(()=>client.clearChoices());
+ await client.join('tiger');now+=60000;client.checkWait();assert.equal(client.waitChoices,true);
+ client.apply(clientMatch());assert.equal(client.waitChoices,false);assert.equal(client.choiceDeadline,null);
+ await client.join('crane');assert.equal(client.choiceDeadline,now+60000);
+ now+=60000;client.checkWait();await client.pump();assert.equal(client.status,'error');assert.equal(client.choiceDeadline,null);
+ await client.join('snake');assert.equal(client.waitChoices,false);assert.equal(client.choiceDeadline,now+60000);
 });
