@@ -126,7 +126,7 @@ export class AzureMatchmakingService extends MatchmakingService {
           await this.store.updateLobby(async lobby => {
             const current = this.player(lobby, user);
             if (!current || current.client !== client || current.status !== 'queued') return {changed: false};
-            const now = this.now(); current.seen = now;
+            const now = this.now(); current.seen = now; current.protocol = PROTOCOL;
             return {changed: true, room: this.pair(lobby, now)};
           });
         }

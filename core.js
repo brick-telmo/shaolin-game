@@ -3,14 +3,14 @@ import {BOSS_FORMS,BOSS_MIX_STYLES,BOSS_MAX_HEALTH,BOSS_SPEED_MULTIPLIER,bossPha
 import {createBossGap,bossGapCountForHealth,BOSS_FALL_DAMAGE_RATIO} from './boss-floor.js';
 export const W=1120,H=500,FLOOR=414;
 export const FORMS=[
- {id:'snake',name:'Snake',han:'蛇',role:'The precision fighter',trait:'Precision · Fluidity',color:'#9bc7a2',dark:'#3c6555',light:'#d4e5b4',speed:235,power:0.95,reach:100,jump:560,stats:[3,4,5],special:'Serpent’s Reach',specialText:'A swift, long-reaching palm lunge.',strike:'Spear palm',kick:'Low sweep',description:'Fluid, direct palm techniques inspire a patient fighter who controls distance and strikes through an opening.',specialDamage:22},
- {id:'tiger',name:'Tiger',han:'虎',role:'The relentless powerhouse',trait:'Power · Pressure',color:'#e5a16f',dark:'#92472f',light:'#ffd19b',speed:195,power:1.25,reach:78,jump:515,stats:[5,2,3],special:'Tiger Pounce',specialText:'A heavy forward claw with strong knockback.',strike:'Tiger claw',kick:'Driving kick',description:'Forceful claws and pressing footwork inspire a powerful, grounded fighter with deliberate, heavy attacks.',specialDamage:29},
- {id:'leopard',name:'Leopard',han:'豹',role:'The lightning-fast striker',trait:'Speed · Combinations',color:'#e5c66c',dark:'#92723c',light:'#fff0b2',speed:280,power:0.88,reach:76,jump:540,stats:[3,5,2],special:'Leopard Rush',specialText:'A quick dash into a three-strike combination.',strike:'Leopard fist',kick:'Snap kick',description:'Compact punches and agile footwork inspire the fastest fighter, built for short bursts and close combinations.',specialDamage:10},
- {id:'dragon',name:'Dragon',han:'龍',role:'The flowing all-rounder',trait:'Flow · Adaptability',color:'#b6a1dc',dark:'#665082',light:'#e2d3f7',speed:215,power:1.05,reach:91,jump:550,stats:[4,3,4],special:'Rising Dragon',specialText:'A turning palm that lifts you into an arc.',strike:'Turning palm',kick:'Circle kick',description:'Circular movement and fluid transitions inspire an adaptable fighter whose rising palm covers a wide arc.',specialDamage:25},
- {id:'crane',name:'Crane',han:'鹤',role:'The graceful counter-fighter',trait:'Balance · Reach',color:'#b7d1dd',dark:'#667c91',light:'#eff2e5',speed:225,power:0.94,reach:117,jump:630,stats:[2,4,5],special:'Crane Ascends',specialText:'An airborne, long-reaching wing kick.',strike:'Crane beak',kick:'Wing kick',description:'Balanced postures, extended arms and elegant kicks inspire a light-footed fighter with exceptional reach and height.',specialDamage:23}
+ {id:'snake',name:'Snake',han:'蛇',role:'The precision fighter',trait:'Precision · Fluidity',color:'#9bc7a2',dark:'#3c6555',light:'#d4e5b4',speed:235,power:1,reach:100,jump:560,stats:[3,4],stamina:4,special:'Serpent’s Reach',specialText:'A swift, long-reaching palm lunge.',strike:'Spear palm',kick:'Low sweep',description:'Fluid, direct palm techniques inspire a patient fighter who controls distance and strikes through an opening.',specialDamage:24},
+ {id:'tiger',name:'Tiger',han:'虎',role:'The relentless powerhouse',trait:'Power · Pressure',color:'#e5a16f',dark:'#92472f',light:'#ffd19b',speed:195,power:1.25,reach:78,jump:515,stats:[5,2],stamina:2,special:'Tiger Pounce',specialText:'A heavy forward claw with strong knockback.',strike:'Tiger claw',kick:'Driving kick',description:'Forceful claws and pressing footwork inspire a powerful, grounded fighter with deliberate, heavy attacks.',specialDamage:29},
+ {id:'leopard',name:'Leopard',han:'豹',role:'The lightning-fast striker',trait:'Speed · Combinations',color:'#e5c66c',dark:'#92723c',light:'#fff0b2',speed:280,power:0.98,reach:76,jump:540,stats:[3,5],stamina:1,special:'Leopard Rush',specialText:'A quick dash into a three-strike combination.',strike:'Leopard fist',kick:'Snap kick',description:'Compact punches and agile footwork inspire the fastest fighter, built for short bursts and close combinations.',specialDamage:12},
+ {id:'dragon',name:'Dragon',han:'龍',role:'The flowing all-rounder',trait:'Flow · Adaptability',color:'#b6a1dc',dark:'#665082',light:'#e2d3f7',speed:215,power:1.05,reach:91,jump:550,stats:[4,3],stamina:5,special:'Rising Dragon',specialText:'A turning palm that lifts you into an arc.',strike:'Turning palm',kick:'Circle kick',description:'Circular movement and fluid transitions inspire an adaptable fighter whose rising palm covers a wide arc.',specialDamage:25},
+ {id:'crane',name:'Crane',han:'鹤',role:'The graceful counter-fighter',trait:'Balance · Reach',color:'#b7d1dd',dark:'#667c91',light:'#eff2e5',speed:225,power:0.94,reach:117,jump:630,stats:[2,4],stamina:5,special:'Crane Ascends',specialText:'An airborne, long-reaching wing kick.',strike:'Crane beak',kick:'Wing kick',description:'Balanced postures, extended arms and elegant kicks inspire a light-footed fighter with exceptional reach and height.',specialDamage:23}
 ];
 export class Fighter{
- constructor(form,x,side){this.form=FORMS.find(f=>f.id===form)||FORMS[1];this.side=side;this.x=x;this.y=FLOOR;this.vx=0;this.vy=0;this.facing=side===0?1:-1;this.maxHp=100;this.hp=100;this.lives=3;this.isBoss=false;this.bossPhase=0;this.bossMixed=false;this.mixedMoveIndex=0;this.chi=60;this.attack=null;this.cooldown=0;this.stun=0;this.invulnerable=0;this.block=false;this.walk=0;this.combo=0;this.comboTimer=0;this.specialCooldown=0;}
+ constructor(form,x,side){this.form=FORMS.find(f=>f.id===form)||FORMS[1];this.side=side;this.x=x;this.y=FLOOR;this.vx=0;this.vy=0;this.facing=side===0?1:-1;this.maxHp=100;this.hp=100;this.lives=3;this.isBoss=false;this.bossPhase=0;this.bossMixed=false;this.mixedMoveIndex=0;this.chi=100;this.attack=null;this.cooldown=0;this.stun=0;this.invulnerable=0;this.block=false;this.walk=0;this.combo=0;this.comboTimer=0;this.specialCooldown=0;}
  get airborne(){return this.y<FLOOR-2||!!this.falling;}
 }
 export class Match{
@@ -107,7 +107,7 @@ export class Match{
   for(let i=0;i<2;i++){
    const p=this.fighters[i],other=this.fighters[1-i];
    this.syncBossForm(p);
-   p.facing=other.x>=p.x?1:-1;p.cooldown=Math.max(0,p.cooldown-dt);p.specialCooldown=Math.max(0,p.specialCooldown-dt);p.stun=Math.max(0,p.stun-dt);p.invulnerable=Math.max(0,p.invulnerable-dt);p.comboTimer-=dt;if(p.comboTimer<=0)p.combo=0;p.chi=Math.min(100,p.chi+dt*6.5);
+   p.facing=other.x>=p.x?1:-1;p.cooldown=Math.max(0,p.cooldown-dt);p.specialCooldown=Math.max(0,p.specialCooldown-dt);p.stun=Math.max(0,p.stun-dt);p.invulnerable=Math.max(0,p.invulnerable-dt);p.comboTimer-=dt;if(p.comboTimer<=0)p.combo=0;p.chi=Math.min(100,p.chi+dt*2.5*p.form.stamina);
    this.command(p,controls[i],dt);
    p.x+=p.vx*dt;p.vx*=Math.pow(0.005,dt);p.vy+=1450*dt;p.y+=p.vy*dt;
    if(p.y>=FLOOR&&!p.falling&&!this.floorGapAt(p.x)){p.y=FLOOR;p.vy=0;}
@@ -143,7 +143,6 @@ export class Match{
   const damage=Math.round(base*(special?1:p.form.power)*(blocked?0.17:1));other.hp=Math.max(0,other.hp-damage);
   other.vx=atk.facing*(blocked?90:special?310:150);other.stun=blocked?0.1:special?0.24:0.16;
   if(!blocked){other.attack=null;p.combo++;p.comboTimer=1.2;}
-  p.chi=Math.min(100,p.chi+(blocked?2:5));other.chi=Math.min(100,other.chi+4);
   this.events.push({type:blocked?'block':'hit',x:(p.x+other.x)/2,y:other.y-80,color:p.form.color,damage,side:p.side,special,combo:p.combo});
   this.syncBossForm(other);
  }

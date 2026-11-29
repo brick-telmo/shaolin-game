@@ -106,12 +106,38 @@ test('rejects invalid protocol, form, sequence, authentication and cross-origin 
  assert.equal((await call('','join',{form:'tiger'})).status,401);
  const room=await pair();assert.equal((await call('a','frame',{matchId:room.matchId,seq:-1})).status,400);
 });
+test('outdated rooms cancel without a winner and upgraded queued players can pair',async t=>{
+ const {call,pair,db}=setup(t),room=await pair();
+ const row=await db.prepare('SELECT * FROM online_matches WHERE id=?').bind(room.matchId).first();
+ const legacy=JSON.parse(row.state);delete legacy.protocol;legacy.started=true;legacy.game.phase='fight';
+ await db.prepare('UPDATE online_matches SET state=? WHERE id=?').bind(JSON.stringify(legacy),room.matchId).run();
+ assert.equal((await call('a','frame',{matchId:room.matchId,seq:0,protocol:'five-forms-1'})).status,409);
+ const poll=await call('a','poll');assert.equal(poll.reason,'update');assert.equal(poll.game.winner,-1);
+ const ended=await call('a','frame',{matchId:room.matchId,seq:0});assert.equal(ended.reason,'update');assert.equal(ended.game.winner,-1);
+ await call('a','leave');await call('b','leave');
+ await call('a','join',{form:'snake'});
+ await db.prepare("UPDATE online_players SET protocol='five-forms-1' WHERE id=?").bind('a').run();
+ assert.equal((await call('b','join',{form:'crane'})).status,'queued');
+ assert.equal((await call('a','poll')).status,'matched');
+});
 test('serialized combat preserves attack hit windows, home bonuses and deterministic continuation',()=>{
  const a=new Match('leopard','crane','local','normal',()=>.5,'leopard');a.start();
  for(let i=0;i<150;i++)a.update(1/60,[{},{}]);a.fighters[0].x=700;a.beginAttack(a.fighters[0],'special');
  for(let i=0;i<12;i++)a.update(1/60,[{},{}]);const b=unpackMatch(packMatch(a));
  for(let i=0;i<80;i++){a.update(1/60,[{right:true},{}]);b.update(1/60,[{right:true},{}]);}
  assert.deepEqual(packMatch(a),packMatch(b));assert.ok(b.fighters[0].form.id==='leopard');
+});
+test('qi recovery remains identical through server snapshots and prediction',()=>{
+ const room=newRoom(['dragon','leopard'],'volcano',0);room.started=true;room.ready=[true,true];room.game.phase='fight';
+ room.game.fighters[0].chi=10;room.game.fighters[1].chi=10;
+ const predicted=unpackMatch(room.game);
+ for(let i=0;i<60;i++)predicted.update(1/60,[{},{}]);
+ advanceRoom(room,1000);
+ const actual=unpackMatch(room.game);
+ assert.ok(Math.abs(actual.fighters[0].chi-predicted.fighters[0].chi)<1e-8);
+ assert.ok(Math.abs(actual.fighters[1].chi-predicted.fighters[1].chi)<1e-8);
+ assert.ok(Math.abs(actual.fighters[0].chi-22.5)<1e-8);
+ assert.ok(Math.abs(actual.fighters[1].chi-12.5)<1e-8);
 });
 test('short button taps survive a network interval',()=>{
  const room=newRoom(['tiger','snake'],'volcano',0);room.started=true;room.ready=[true,true];room.game.phase='fight';

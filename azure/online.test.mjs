@@ -171,6 +171,27 @@ test('Azure matchmaking rejects unauthenticated and cross-origin requests', asyn
   assert.equal((await call('a', 'join', {form: 'snake'}, {origin: 'https://attacker.test'})).httpStatus, 403);
 });
 
+test('upgrading cancels unfinished old rooms without scoring and requeues upgraded clients', async () => {
+  const {db, call} = setup();
+  await call('a', 'join', {form: 'tiger'});
+  const paired = await call('b', 'join', {form: 'crane'});
+  const row = db.documents.get(paired.matchId), state = JSON.parse(row.state);
+  delete state.protocol; state.started = true; state.game.phase = 'fight';
+  db.save({...row, state: JSON.stringify(state)});
+  assert.equal((await call('a', 'frame', {matchId: paired.matchId, seq: 0, protocol: 'five-forms-1'})).httpStatus, 409);
+  const poll = await call('a', 'poll');
+  assert.equal(poll.reason, 'update'); assert.equal(poll.game.winner, -1);
+  const ended = await call('a', 'frame', {matchId: paired.matchId, seq: 0});
+  assert.equal(ended.reason, 'update'); assert.equal(ended.game.winner, -1);
+  assert.equal(db.documents.get('a').victories, 0); assert.equal(db.documents.get('b').victories, 0);
+  await call('a', 'leave'); await call('b', 'leave');
+  await call('a', 'join', {form: 'snake'});
+  const lobby = db.documents.get('lobby');
+  lobby.players.find(p => p.id === 'a').protocol = 'five-forms-1'; db.save(lobby);
+  assert.equal((await call('b', 'join', {form: 'crane'})).status, 'queued');
+  assert.equal((await call('a', 'poll')).status, 'matched');
+});
+
 test('an incomplete transaction response is not treated as a successful reservation', async () => {
   const db = new FakeContainer(), store = new CosmosStore(db);
   db.items.batch = async () => ({code: 200, result: []});

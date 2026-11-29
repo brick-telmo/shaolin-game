@@ -1,6 +1,6 @@
 import {FORMS} from './core.js';
 import {ARENAS} from './arena-data.js';
-import {PROTOCOL, QUEUE_TTL, newRoom, advanceRoom, acceptFrame, finishRoom} from './online-state.js';
+import {PROTOCOL, QUEUE_TTL, newRoom, advanceRoom, acceptFrame, finishRoom, cancelOutdatedRoom} from './online-state.js';
 
 class ApiError extends Error { constructor(status, message) { super(message); this.status=status; } }
 const json = (body,status=200) => new Response(JSON.stringify(body), {status,headers:{'content-type':'application/json','cache-control':'no-store'}});
@@ -69,6 +69,7 @@ export class MatchmakingService {
   }
   snapshot(row,user) {
     const state=JSON.parse(row.state),side=row.p0===user?0:1;
+    cancelOutdatedRoom(state);
     return {status:'matched',matchId:row.id,side,version:row.version,serverTime:this.now(),
       game:state.game,inputs:state.inputs,ready:state.ready,seen:state.seen,
       seq:state.seq[side],events:state.events,reason:state.reason,rematch:state.rematch};
@@ -103,7 +104,7 @@ export class MatchmakingService {
       if(p.client!==client)throw new ApiError(409,'This player is active in another tab.');
       if(route==='poll') {
         if(p.status==='queued') {
-          await this.stmt("UPDATE online_players SET seen=? WHERE id=? AND client=? AND status='queued'",this.now(),user,client).run();
+          await this.stmt("UPDATE online_players SET seen=?,protocol=? WHERE id=? AND client=? AND status='queued'",this.now(),PROTOCOL,user,client).run();
           await this.pair();
         }
         return json(await this.reply(await this.player(user)));

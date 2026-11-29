@@ -67,6 +67,10 @@ footer #inspiration{margin-left:12px}
 
 @media(max-width:540px){.story-mode .fighter-name{height:34px;min-height:34px;align-content:flex-start}}
 
+.chi-track>div{width:100%}.fighter-card{height:170px}.card-stats{position:absolute;left:10px;bottom:10px;z-index:2;display:grid;gap:3px;padding:3px;background:#1c241fe8;font:8px var(--mono);color:#c5cfbc}.card-stat{display:flex;align-items:center;gap:4px}.card-stat-label{width:4.3em;white-space:nowrap}.card-stat-bars{display:flex;gap:2px}.card-stat-bars i{display:block;width:6px;height:4px;background:var(--color)}.card-stat-bars i.dim{opacity:.25}
+@media(max-width:800px){.fighter-card{height:150px}.card-stats{left:6px;bottom:6px;font-size:7px}}
+@media(max-width:540px){.roster{grid-template-columns:repeat(3,minmax(0,1fr))}.fighter-card{height:145px}.card-stats{left:5px;bottom:5px;font-size:8px;gap:2px}}
+
 /* Revealed only by two plain Ctrl taps. */
 .showcase-shortcut{position:fixed;top:14px;right:14px;z-index:30;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffe9a4;border-radius:50%;background:#342b13;color:#ffe497;font-size:25px;box-shadow:0 0 10px #e8ba54,0 0 26px #e8ba5480}.showcase-shortcut span{position:absolute;right:51px;white-space:nowrap;background:#292719;color:#ffe497;border:1px solid #817043;padding:9px 11px;font:8px var(--mono);letter-spacing:1px;pointer-events:none}.showcase-shortcut.glowing{animation:master-glow 1.5s ease-in-out infinite alternate}.showcase-shortcut:hover{background:#d3aa4d;color:#1c2519}.showcase-shortcut:focus-visible{outline:2px solid #fff2bd;outline-offset:4px}@keyframes master-glow{from{box-shadow:0 0 8px #e8ba54,0 0 20px #e8ba5466}to{box-shadow:0 0 16px #ffdb83,0 0 38px #ffca5a99}}@media(prefers-reduced-motion:reduce){.showcase-shortcut.glowing{animation:none}}@media(max-width:540px){.showcase-shortcut{width:34px;height:34px;top:16px;right:12px;font-size:22px}.showcase-shortcut span{right:43px;font-size:6px;padding:8px}}
 
