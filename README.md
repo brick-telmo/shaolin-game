@@ -1,4 +1,4 @@
-# Five Forms — Shaolin Arcade
+# Five Styles — Shaolin Arcade
 
 A browser-based, sprite-animated fighting game with five human martial artists inspired by the Snake, Tiger, Leopard, Dragon and Crane traditions of Shaolin kung fu.
 
@@ -49,7 +49,7 @@ Password recovery requires an email service. For Microsoft 365, configure `GRAPH
 
 The **Share feedback** link lets visitors prepare an issue in GitHub or submit feedback for automatic issue creation. Automatic submission requires the `GITHUB_ISSUES_TOKEN` Static Web Apps application setting: use a fine-grained token restricted to `brick-telmo/shaolin-game` with Issues read/write permission. The current token expires February 26, 2027; replace it in the application setting before then. Keep the token server-side and never add it to source control. Automatic submissions are limited to five per IP address per hour and 200 total per hour; without the setting, the familiar-with-GitHub path still opens a prefilled issue draft, while automatic submission reports that it is unavailable.
 
-`infra/main.bicep` provisions the resource group, static app, and a shared 1,000-RU/s database. After provisioning, run `node infra/configure.mjs <subscription-id> <resource-group> <static-site> <cosmos-account>` to configure the API without printing credentials. Set the GitHub Actions secret `AZURE_STATIC_WEB_APPS_API_TOKEN` to the static app's deployment token. The Azure workflow builds and deploys changes pushed to `main`.
+`infra/main.bicep` provisions the resource group, static app, and a shared 1,000-RU/s database. After provisioning, run `node infra/configure.mjs <subscription-id> <resource-group> <static-site> <cosmos-account>` to configure the API without printing credentials. Existing application settings, including `PUBLIC_ORIGIN`, are preserved; the Azure default hostname is used only when no origin is configured. To explicitly change the canonical origin, add `--public-origin https://your-hostname` after verifying the custom domain and HTTPS. A branding change alone does not require DNS changes. Changing hostnames requires a separately planned redirect and users must sign in again because sessions are host-specific. Set the GitHub Actions secret `AZURE_STATIC_WEB_APPS_API_TOKEN` to the static app's deployment token. The Azure workflow builds and deploys changes pushed to `main`.
 
 The public Cosmos endpoint uses a server-side account key because managed Static Web Apps Functions do not support managed identity. Restrict access to Azure application settings and rotate the key if exposed. Account and session checks add database requests to online play. Free grants are limited: active matches can generate up to 72,000 API requests per hour, and overages can incur charges. Budget alerts do not stop usage. Cosmos throttling, serverless cold starts, and the single-partition lobby limit this deployment to small casual workloads. Authentication uses persistent per-username and global limits, but these do not replace edge-level abuse protection; deliberate traffic can exhaust capacity or incur costs.
 
@@ -75,7 +75,7 @@ Choose STORY for the campaign, VS CPU for an exhibition, 2 PLAYERS for a shared-
 
 Choose one fighter for the whole journey. Defeat Snake, Tiger, Leopard, Dragon and Crane in that order on their own home courts. Each new chapter restores three lives and grants two retries. A retry preserves earlier victories; losing the third attempt ends the journey and requires a new story. Campaign progress lasts for the current browser session and is reset by reloading the page.
 
-The sixth trial takes place at the neutral volcano against **The Fivefold Master**. The boss has one continuous 300-HP bar and exactly **+2% horizontal movement and special-dash speed** relative to its active style. Its remaining health and form persist when the player loses a life.
+The sixth trial takes place at the neutral volcano against **The Fivefold Master**. The boss has one continuous 300-HP bar and exactly **+2% horizontal movement and special-dash speed** relative to its active style. Its remaining health and style persist when the player loses a life.
 
 | Boss health remaining | Appearance and techniques |
 | --- | --- |
@@ -92,7 +92,7 @@ Defeat the boss to unlock a three-part animated ceremony about overcoming all fi
 
 ## The fighters
 
-| Form | Game role | Original arcade special |
+| Style | Game role | Original arcade special |
 | --- | --- | --- |
 | Snake | Precise, long-reaching palm attacks | Serpent’s Reach: forward lunge |
 | Tiger | High damage and deliberate pressure | Tiger Pounce: heavy claw and knockback |

@@ -4,7 +4,7 @@ function issueDraftUrl({type, title, details}) {
   const typeLabel = {bug: 'Bug report', idea: 'Idea or improvement', other: 'Other feedback'}[type];
   const url = new URL(`${REPOSITORY_URL}/issues/new`);
   url.searchParams.set('title', title);
-  url.searchParams.set('body', `## Feedback type\n${typeLabel}\n\n## What would you like to share?\n${details}\n\n---\nSubmitted through the Five Forms feedback form.`);
+  url.searchParams.set('body', `## Feedback type\n${typeLabel}\n\n## What would you like to share?\n${details}\n\n---\nSubmitted through the Five Styles feedback form.`);
   return url.href;
 }
 

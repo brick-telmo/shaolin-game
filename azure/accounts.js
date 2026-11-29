@@ -212,7 +212,7 @@ export function smtpSender(env) {
     auth: {user: SMTP_USER, pass: SMTP_PASSWORD}, disableFileAccess: true, disableUrlAccess: true
   });
   return (to, link) => transport.sendMail({
-    from: SMTP_FROM, to, subject: 'Reset your Five Forms password',
+    from: SMTP_FROM, to, subject: 'Reset your Five Styles password',
     text: `Use this link within 30 minutes to reset your password:\n\n${link}\n\nIf you did not request this, ignore this message.`
   });
 }

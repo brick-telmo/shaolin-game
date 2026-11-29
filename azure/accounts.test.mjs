@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Accounts} from './accounts.js';
+import nodemailer from 'nodemailer';
+import {Accounts, smtpSender} from './accounts.js';
 
 class FakeContainer {
   constructor() {
@@ -62,6 +63,7 @@ test('accounts use case-insensitive unique usernames, hashed passwords and revoc
   const scores = await (await call('leaderboard')).json();
   assert.deepEqual(scores.players, [{username: 'Tiger_1', victories: 0}]);
   const cookie = login.headers.get('set-cookie').split(';')[0];
+  assert.match(cookie, /^fiveforms_session=/);
   assert.match(login.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Strict/);
   assert.equal((await accounts.authenticate(new Request('https://game.test/', {headers: {cookie}}))).username, 'Tiger_1');
   assert.equal((await call('logout', {}, {cookie})).status, 200);
@@ -99,4 +101,16 @@ test('login attempts are limited even for a nonexistent account', async () => {
   assert.equal((await call('login', {username: 'Missing', password: 'wrong password value'})).status, 429);
   advance(16 * 60 * 1000);
   assert.equal((await call('login', {username: 'Missing', password: 'wrong password value'})).status, 401);
+});
+
+test('SMTP recovery uses the updated game name', async t => {
+  let message;
+  t.mock.method(nodemailer, 'createTransport', () => ({
+    sendMail: async value => { message = value; }
+  }));
+  const send = smtpSender({SMTP_HOST: 'mail.example.test', SMTP_PORT: '587', SMTP_USER: 'user',
+    SMTP_PASSWORD: 'test-password', SMTP_FROM: 'game@example.test'});
+  await send('player@example.test', 'https://game.test/#reset=test');
+  assert.equal(message.subject, 'Reset your Five Styles password');
+  assert.match(message.text, /https:\/\/game\.test\/#reset=test/);
 });
