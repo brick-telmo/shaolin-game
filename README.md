@@ -31,6 +31,8 @@ Choose **ONLINE**, select your animal style, then **FIND OPPONENT**. The oldest 
 
 The hosted service is a Cloudflare Worker backed by D1. Atomic queue reservations prevent duplicate assignments. Match updates use a versioned compare-and-swap to preserve simultaneous inputs. The server runs the existing combat engine at 60 fixed steps per simulated second, advancing on incoming requests. Clients submit only validated controls and sequence numbers; health, positions, elapsed time, and winners are determined by the server. The client predicts between authoritative snapshots and corrects to each received state. Short key taps are retained until transmitted.
 
+The qi balance uses online protocol `five-forms-2`. Older clients must reload. After the new server takes over, unfinished older-protocol matches are cancelled as draws without awarding a victory; players can find another opponent. Completed results remain unchanged. Deploy during a quiet period: while old and new server versions are both serving traffic, old clients may still reach the old server, so drain old traffic before relying on this guarantee.
+
 This first version uses approximately 10 HTTP input/snapshot exchanges per second per active player, plus one queue heartbeat per second. It fits the existing Sites host; it does **not** use the separately hosted Colyseus/WebSocket server considered in the initial plan. It is intended for casual beta play. It has no regional latency-based pairing, skill ratings, rollback lag compensation, or large-scale load validation. High latency can cause visible corrections. A persistent room server is the next scaling step if competitive latency or substantial concurrent traffic is needed.
 
 Production identity comes only from the Sites `oai-authenticated-user-id` header. Requests require same-origin JSON; users cannot read or control another match. Input sequence, payload size and per-player input cadence are checked. Queue records and match snapshots older than 24 hours are removed opportunistically when players join; no long-term match history is retained. The database binding is `DB`.
@@ -67,7 +69,7 @@ Open `boss-demo.html` and press **Watch the fight** to run a replayable, roughly
 | Special | H | L |
 | Pause | Escape | Escape |
 
-Choose STORY for the campaign, VS CPU for an exhibition, 2 PLAYERS for a shared-keyboard duel, or ONLINE for an automatically matched human opponent. Select the P1 or CPU/P2 tab above the roster to change that fighter. Each fighter begins with three lives and 100 health. A knockout removes one life; health resets for the next exchange. The first fighter to lose all three lives loses a regular match. Each solo fight allows **one retry (two attempts total)**, with three lives per attempt. Fighters face each other at the start of every exchange. Specials cost 40 qi, with regeneration and a short cooldown. Touch controls operate Player 1 on small screens. Two-player mode requires a shared keyboard.
+Choose STORY for the campaign, VS CPU for an exhibition, 2 PLAYERS for a shared-keyboard duel, or ONLINE for an automatically matched human opponent. Select the P1 or CPU/P2 tab above the roster to change that fighter. Each fighter begins with three lives and 100 health. A knockout removes one life; health resets for the next exchange. The first fighter to lose all three lives loses a regular match. Each solo fight allows **one retry (two attempts total)**, with three lives per attempt. Fighters face each other at the start of every exchange. Qi is stamina: it starts at 100, and only specials consume it (40 qi and a 1.5-second cooldown). During combat it recovers by 2.5 qi per second per stamina point, capped at 100; hits do not restore it. Each later exchange starts with at least 40 qi. Dragon and Crane have stamina 5, Snake 4, Tiger 2, and Leopard 1; the boss recovers at its active style's rate. Touch controls operate Player 1 on small screens. Two-player mode requires a shared keyboard.
 
 ## Story: the path to mastery
 
@@ -97,6 +99,8 @@ Defeat the boss to unlock a three-part animated ceremony about overcoming all fi
 | Leopard | Fast footwork and compact combinations | Leopard Rush: three-hit dash |
 | Dragon | Balanced movement and circular attacks | Rising Dragon: rising turning palm |
 | Crane | Reach, balance and high jumps | Crane Ascends: aerial wing kick |
+
+Against an unguarded opponent, Snake's special deals 24 damage and Leopard's special deals 12 damage per hit. Basic strikes and kicks use each style's power multiplier.
 
 The move names, effects and game balance are fictional arcade interpretations. Traditional descriptions differ between lineages. Sources used for character inspiration:
 
