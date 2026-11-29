@@ -22,6 +22,7 @@ Choose **ONLINE**, select your animal style, then **FIND OPPONENT**. The oldest 
 
 - Hosted visitors need access under the Site’s sharing policy. Public access requires public publishing to be enabled by the workspace administrator. Online play uses ChatGPT sign-in and one active queue/match per account. No emails or names are sent to opponents.
 - Cancel removes your queue reservation. Leaving an active match concedes it.
+- After 60 seconds of unmatched searching, choose **Play against CPU** or **Wait another minute**. Waiting keeps your place and repeats the choice after another minute. A match found during withdrawal takes precedence; CPU play starts only after the search is confirmed stopped.
 - A refresh restores your session. A disconnected fighter has 10 seconds to return; otherwise the remaining fighter wins. Held inputs expire after 500 ms, so disconnected players cannot continue attacking.
 - If an opponent never connects, the connected player returns to the queue automatically. A waiting reservation expires after 15 seconds without a heartbeat.
 - Both players must request a rematch after a completed fight. Otherwise, find another opponent.

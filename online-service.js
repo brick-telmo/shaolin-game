@@ -109,6 +109,18 @@ export class MatchmakingService {
         }
         return json(await this.reply(await this.player(user)));
       }
+      if(route==='withdraw') {
+        await this.stmt("UPDATE online_players SET status='idle',match_id=NULL WHERE id=? AND client=? AND status='queued'",user,client).run();
+        const current=await this.player(user);
+        if(current&&current.client!==client)throw new ApiError(409,'This player is active in another tab.');
+        if(current?.status==='matched'){
+          const row=await this.room(current.match_id);
+          if(!row)throw new ApiError(503,'The match is temporarily unavailable. Please retry.');
+          return json(this.snapshot(row,user));
+        }
+        if(current?.status==='queued')throw new ApiError(409,'Your search is still active. Please retry.');
+        return json(await this.reply(current));
+      }
       if(route==='leave') {
         // Reservation may win the cancellation race: reread after cancelling.
         await this.stmt("UPDATE online_players SET status='idle',match_id=NULL WHERE id=? AND client=? AND status='queued'",user,client).run();
