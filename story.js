@@ -1,11 +1,13 @@
 import {Match,FORMS} from './core.js';
 import {CHAPTERS} from './story-data.js';
 
+const STORY_RETRIES=2;
+
 // Campaign progression is separate from combat so losing/retrying never skips a court.
 export class StoryCampaign {
  constructor(fighter='tiger',difficulty='normal',random=Math.random){
   this.fighter=FORMS.some(f=>f.id===fighter)?fighter:'tiger';this.difficulty=difficulty;this.random=random;
-  this.chapterIndex=0;this.cleared=[];this.retriesRemaining=1;this.started=false;this.phase='intro';this.match=this.createMatch();
+  this.chapterIndex=0;this.cleared=[];this.retriesRemaining=STORY_RETRIES;this.started=false;this.phase='intro';this.match=this.createMatch();
  }
  get chapter(){return CHAPTERS[this.chapterIndex];}
  createMatch(){const chapter=this.chapter;return new Match(this.fighter,chapter.boss?'snake':chapter.id,'cpu',this.difficulty,this.random,chapter.arena,{boss:!!chapter.boss});}
@@ -21,7 +23,7 @@ export class StoryCampaign {
  advance(){
   if(this.phase!=='won')return false;
   if(this.chapterIndex===CHAPTERS.length-1){this.phase='ending';return true;}
-  this.chapterIndex++;this.retriesRemaining=1;this.phase='intro';this.match=this.createMatch();return true;
+  this.chapterIndex++;this.retriesRemaining=STORY_RETRIES;this.phase='intro';this.match=this.createMatch();return true;
  }
  retry(){
   if(this.phase!=='lost'||this.retriesRemaining<=0)return false;

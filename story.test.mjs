@@ -7,6 +7,7 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} differs from ${b}`);
 const tick=(m,n,inputs=[{},{}])=>{for(let i=0;i<n;i++)m.update(1/60,inputs);};
 const bossMatch=()=>{const m=new Match('tiger','snake','local','normal',()=>.4,'volcano',{boss:true});m.start();tick(m,145);return m;};
 const clearChapter=c=>{c.start();c.match.ai=()=>({});for(let i=0;i<150;i++)c.update(1/60,{});while(c.phase==='fighting'){c.match.fighters[1].hp=0;for(let i=0;i<250;i++)c.update(1/60,{});}};
+const loseChapter=c=>{c.start();c.match.ai=()=>({});for(let i=0;i<150;i++)c.update(1/60,{});while(c.phase==='fighting'){c.match.fighters[0].hp=0;for(let i=0;i<250;i++)c.update(1/60,{});}};
 
 test('story visits every home style once, then the neutral volcano boss',()=>{
  const c=new StoryCampaign('crane','hard');
@@ -70,8 +71,31 @@ test('pausing the campaign freezes combat and does not advance the story',()=>{
  const c=new StoryCampaign();c.start();c.match.pause();for(let i=0;i<600;i++)c.update(1/60,{right:true,strike:true});assert.equal(c.match.phase,'paused');assert.equal(c.match.fighters[0].x,310);assert.equal(c.phase,'fighting');assert.equal(c.chapterIndex,0);
 });
 
-test('a chapter permits one retry only, with a fresh allowance at the next court',()=>{
- const c=new StoryCampaign();assert.equal(c.retriesRemaining,1);assert.equal(c.retry(),false);c.start();assert.equal(c.retry(),false);c.phase='lost';assert.equal(c.retry(),true);assert.equal(c.retriesRemaining,0);c.phase='lost';assert.equal(c.retry(),false);assert.equal(c.chapterIndex,0);c.phase='intro';clearChapter(c);c.advance();assert.equal(c.retriesRemaining,1);
+test('a chapter permits two retries, with a fresh allowance at the next court',()=>{
+ const c=new StoryCampaign();assert.equal(c.retriesRemaining,2);assert.equal(c.retry(),false);
+ clearChapter(c);assert.equal(c.advance(),true);
+ for(const remaining of [1,0]){
+  loseChapter(c);assert.equal(c.phase,'lost');assert.equal(c.retry(),true);
+  assert.equal(c.retriesRemaining,remaining);assert.equal(c.chapterIndex,1);assert.deepEqual(c.cleared,['snake']);
+  assert.equal(c.match.arena.id,'tiger');assert.deepEqual(c.match.fighters.map(p=>p.lives),[3,3]);
+ }
+ loseChapter(c);assert.equal(c.phase,'lost');assert.equal(c.retry(),false);assert.equal(c.advance(),false);
+ assert.equal(c.retriesRemaining,0);assert.equal(c.chapterIndex,1);
+});
+test('winning after a retry restores two retries for the next chapter',()=>{
+ const c=new StoryCampaign();loseChapter(c);assert.equal(c.retry(),true);clearChapter(c);
+ assert.equal(c.advance(),true);assert.equal(c.retriesRemaining,2);
+});
+test('the final boss permits two fresh retries without losing campaign progress',()=>{
+ const c=new StoryCampaign('leopard');for(let i=0;i<5;i++){clearChapter(c);c.advance();}
+ assert.equal(c.retriesRemaining,2);
+ for(const remaining of [1,0]){
+  c.match.fighters[1].hp=50;c.match.syncBossForm(c.match.fighters[1]);loseChapter(c);
+  assert.equal(c.retry(),true);assert.equal(c.retriesRemaining,remaining);assert.equal(c.chapterIndex,5);
+  assert.equal(c.cleared.length,5);assert.equal(c.match.fighters[1].hp,300);
+  assert.equal(c.match.fighters[1].form.id,'snake');assert.equal(c.match.fighters[0].lives,3);
+ }
+ loseChapter(c);assert.equal(c.retry(),false);assert.equal(c.phase,'lost');
 });
 test('fighters face each other immediately when every new exchange is reset',()=>{
  for(const boss of [false,true]){const m=boss?bossMatch():new Match('crane','leopard','local');const [a,b]=m.fighters;a.facing=-1;b.facing=1;a.x=950;b.x=160;m.resetRound();assert.equal(m.phase,'countdown');assert.equal(a.facing,1);assert.equal(b.facing,-1);assert.ok(a.x<b.x);}
