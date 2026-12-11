@@ -4,7 +4,8 @@
     {"route": "/.auth/login/aad", "statusCode": 404},
     {"route": "/.auth/login/github", "statusCode": 404},
     {"route": "/boss-demo", "rewrite": "/boss-demo.html"},
-    {"route": "/fiveanimalskiai", "rewrite": "/fiveanimalskiai.html"}
+    {"route": "/fiveanimalskiai", "rewrite": "/fiveanimalskiai.html"},
+    {"route": "/threeanimalskiai", "rewrite": "/threeanimalskiai.html"}
   ],
   "globalHeaders": {"X-Content-Type-Options": "nosniff"}
 }
